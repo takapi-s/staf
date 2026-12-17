@@ -96,7 +96,7 @@ staf/
 
 ## Technology decisions
 
-React renders CSV previews and processing controls in a Tauri webview. Rust coordinates Gemini requests and reports progress to the UI. Concurrency and request rate are controlled separately.
+STAF turns search results into structured CSV columns by running batches of API requests from a desktop application. React renders CSV previews and processing controls in a Tauri webview. Rust coordinates Gemini requests and reports progress to the UI. Concurrency and request rate are controlled separately.
 
 [Mechanisms, alternatives and dependencies](docs/tech-stack.md)
 

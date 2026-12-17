@@ -1,8 +1,14 @@
 # Technology decisions
 
-React renders CSV previews and processing controls in a Tauri webview. Rust coordinates Gemini requests and reports progress to the UI. Concurrency and request rate are controlled separately.
+STAF turns search results into structured CSV columns by running batches of API requests from a desktop application.
 
-**Evidence.** Linked files describe the implementation. Unless explicitly documented, the original rationale and whether alternatives were evaluated are unknown. Comparisons and proposed checks below are retrospective.
+## Product goals and design
+
+The goal was to build a dedicated desktop tool for searching and structuring data across many rows. A key constraint was control over parallel work when browser-side requests were a concern. The desktop app schedules requests locally. Gemini still runs on a remote service, and its quotas still apply.
+
+A row can be waiting for a search result while another row starts processing. The React UI lets the user inspect results while Rust schedules the work through Tokio. Separating the number of active tasks from the rate of new requests helps handle variable response times. Other API providers are a future goal. One useful boundary is the adapter that translates each provider’s output into the same CSV columns.
+
+The goals above reflect the developer’s account. The comparisons below are retrospective. The original evaluation of individual libraries is undocumented unless stated.
 
 ## How it works and retrospective comparisons
 
