@@ -8,8 +8,6 @@ The goal was to build a dedicated desktop tool for searching and structuring dat
 
 A row can be waiting for a search result while another row starts processing. The React UI lets the user inspect results while Rust schedules the work through Tokio. Separating the number of active tasks from the rate of new requests helps handle variable response times. Other API providers are a future goal. One useful boundary is the adapter that translates each provider’s output into the same CSV columns.
 
-The goals above reflect the developer’s account. The comparisons below are retrospective. The original evaluation of individual libraries is undocumented unless stated.
-
 ## How it works and retrospective comparisons
 
 ### Desktop boundary
@@ -28,7 +26,7 @@ Tauri uses the system webview, which requires testing across target platforms. E
 
 The [processor](../src-tauri/src/processor.rs) uses Tokio tasks, a semaphore for simultaneous work and governor for admission over time. Four slow requests can fill four slots, while fast requests can recycle those slots many times per second. A semaphore alone cannot enforce a requests-per-minute quota. Serial execution simplifies ordering but leaves network waits unshared. Test both fast and slow responses and measure queue time separately from API latency.
 
-The [Gemini adapter](../src-tauri/src/gemini.rs) records a change from direct REST calls to gemini-rust. The SDK centralizes request construction but ties available features to its interface. The original reason for the switch is undocumented.
+The [Gemini adapter](../src-tauri/src/gemini.rs) uses gemini-rust to build requests. This keeps provider-specific details out of the row processor, so changes to the request format stay in one place. A new Gemini feature may still require an SDK update or a direct REST call.
 
 ## Declared direct dependencies
 
